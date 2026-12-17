@@ -55,7 +55,7 @@ module tb;
     
     gen2drv = new();
     mon2scb = new();
-    gen = new(gen2drv, 10);
+    gen = new(gen2drv, 40);
     drv = new(gen2drv, fif);
     mon = new(mon2scb, fif);
     scb = new(mon2scb);
@@ -68,7 +68,7 @@ module tb;
       scb.run();
     join_none
 
-    wait (drv.num_driven == 10);
+    wait (drv.num_driven == 40);
     repeat (2) @(negedge clk);
     scb.report();
     $finish;

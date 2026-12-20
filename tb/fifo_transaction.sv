@@ -4,6 +4,7 @@
 //               cycle: randomized stimulus (wr_en, rd_en,
 //               wr_data) and observed outputs (rd_data,
 //               full, empty).
+//               Write-biased constraints to fill the FIFO.
 //------------------------------------------------------------
 
 class fifo_transaction #(parameter int WIDTH = 8);

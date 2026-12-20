@@ -71,6 +71,7 @@ module tb;
     wait (drv.num_driven == 40);
     repeat (2) @(negedge clk);
     scb.report();
+    $display("Coverage = %0.2f%%", mon.cg_fifo.get_coverage());
     $finish;
   end
   

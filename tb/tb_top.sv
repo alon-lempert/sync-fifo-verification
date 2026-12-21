@@ -13,6 +13,7 @@
 `include "fifo_driver.sv"
 `include "fifo_monitor.sv"
 `include "fifo_scoreboard.sv"
+`include "fifo_env.sv"
 
 module tb;
   localparam int WIDTH = 8;
@@ -44,34 +45,11 @@ module tb;
     $dumpvars;
   end
 
-  // Test: generator + driver + monitor
+  // Test: random write-biased traffic
   initial begin
-    mailbox #(fifo_transaction #(WIDTH)) gen2drv;
-    mailbox #(fifo_transaction #(WIDTH)) mon2scb;
-    fifo_generator  #(WIDTH) gen;
-    fifo_driver     #(WIDTH) drv;
-    fifo_monitor    #(WIDTH) mon;
-    fifo_scoreboard #(WIDTH, DEPTH) scb;
-    
-    gen2drv = new();
-    mon2scb = new();
-    gen = new(gen2drv, 40);
-    drv = new(gen2drv, fif);
-    mon = new(mon2scb, fif);
-    scb = new(mon2scb);
-
-    drv.reset();
-    fork
-      gen.run();
-      drv.run();
-      mon.run();
-      scb.run();
-    join_none
-
-    wait (drv.num_driven == 40);
-    repeat (2) @(negedge clk);
-    scb.report();
-    $display("Coverage = %0.2f%%", mon.cg_fifo.get_coverage());
+    fifo_env #(WIDTH, DEPTH) env;
+    env = new(fif, 40);
+    env.run();
     $finish;
   end
   

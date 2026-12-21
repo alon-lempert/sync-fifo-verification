@@ -2,10 +2,11 @@
 // File        : tb_top.sv
 // Description : Top-level testbench for the class-based
 //               verification environment. Instantiates the
-//               DUT and interface, generates the clock, and
-//               runs randomized transactions.
+//               DUT and interface, generates the clock, runs
+//               a fill/drain scenario test (write-biased then
+//               read-biased phase), and includes a watchdog
+//               timeout.
 //------------------------------------------------------------
-
 `timescale 1ns/1ps
 `include "fifo_if.sv"
 `include "fifo_transaction.sv" 
@@ -45,14 +46,28 @@ module tb;
     $dumpvars;
   end
 
-  // Test: random write-biased traffic
+  // Test: fill/drain scenario (write-biased phase, then read-biased phase)
   initial begin
     fifo_env #(WIDTH, DEPTH) env;
     env = new(fif, 40);
-    env.gen.wr_weight = 3;
-    env.gen.rd_weight = 7;
-    env.run();
+    env.start();
+    // phase 1: fill
+    env.gen.wr_weight = 7;
+    env.gen.rd_weight = 3; 
+    env.gen.run();
+    // phase 2: drain
+    env.gen.wr_weight = 3; 
+    env.gen.rd_weight = 7; 
+    env.gen.run();
+    
+    env.finish();
     $finish;
+  end
+  
+  // Watchdog: stops the simulation if the test hangs
+  initial begin
+    #100us;
+    $fatal(1, "[TB] Timeout: test did not finish within 100us");
   end
   
 endmodule

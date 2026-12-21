@@ -49,6 +49,8 @@ module tb;
   initial begin
     fifo_env #(WIDTH, DEPTH) env;
     env = new(fif, 40);
+    env.gen.wr_weight = 3;
+    env.gen.rd_weight = 7;
     env.run();
     $finish;
   end

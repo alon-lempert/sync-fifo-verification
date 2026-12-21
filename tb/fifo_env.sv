@@ -1,10 +1,12 @@
 //------------------------------------------------------------
 // File        : fifo_env.sv
 // Description : Environment class. Builds the generator,
-//               driver, monitor and scoreboard, connects them
-//               through mailboxes, and runs them in parallel.
-//               Prints the scoreboard result and functional
-//               coverage at the end of the test.
+//               driver, monitor and scoreboard and connects
+//               them through mailboxes. start() applies reset
+//               and launches driver, monitor and scoreboard;
+//               the test drives the generator in phases;
+//               finish() waits for all transactions and
+//               prints the scoreboard result and coverage.
 //------------------------------------------------------------
 
 class fifo_env #(parameter int WIDTH = 8, parameter int DEPTH = 16);
@@ -32,19 +34,20 @@ class fifo_env #(parameter int WIDTH = 8, parameter int DEPTH = 16);
     scb = new(mon2scb);
   endfunction 
   
-  task run();  
+  task start();  
     drv.reset();
     fork
-      gen.run();
       drv.run();
       mon.run();
       scb.run();
     join_none    
-    
-    wait (drv.num_driven == num_trans);
+  endtask
+  
+  task finish();
+    wait (drv.num_driven == gen.num_generated);
     repeat (2) @(negedge vif.clk);
     scb.report();
     $display("Coverage = %0.2f%%", mon.cg_fifo.get_coverage());
-  endtask  
+  endtask    
   
 endclass

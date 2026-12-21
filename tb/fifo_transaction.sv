@@ -3,8 +3,9 @@
 // Description : Transaction class representing one FIFO
 //               cycle: randomized stimulus (wr_en, rd_en,
 //               wr_data) and observed outputs (rd_data,
-//               full, empty).
-//               Write-biased constraints to fill the FIFO.
+//               full, empty). wr_en/rd_en distributions are
+//               controlled by weight knobs (wr_weight,
+//               rd_weight, 0-10).
 //------------------------------------------------------------
 
 class fifo_transaction #(parameter int WIDTH = 8);
@@ -16,14 +17,15 @@ class fifo_transaction #(parameter int WIDTH = 8);
   logic [WIDTH-1:0]    rd_data;
   logic                full;
   logic                empty;
+  int                  wr_weight = 7;
+  int                  rd_weight = 3;
 
-  // write-biased stimulus (~70% writes, ~30% reads)
-  // so the FIFO fills up and full/overflow are exercised
+  // constraints by defined weight
   constraint c_wr_en_dist {
-    wr_en dist {1 := 7, 0 := 3};
+    wr_en dist {1 := wr_weight, 0 := 10 - wr_weight};
   }
   constraint c_rd_en_dist {
-    rd_en dist {1 := 3, 0 := 7};
+    rd_en dist {1 := rd_weight, 0 := 10 - rd_weight};
   }
   
   function void display(string tag = "");

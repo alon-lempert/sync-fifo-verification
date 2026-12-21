@@ -11,6 +11,7 @@ class fifo_generator #(parameter int WIDTH = 8);
   int num_trans;
   int wr_weight = 7; 
   int rd_weight = 3;
+  int num_generated = 0;    // total over all run() calls
 
   // constructor: receives the shared mailbox from outside
   function new(mailbox #(fifo_transaction #(WIDTH)) mbx, int num_trans = 10);
@@ -31,6 +32,7 @@ class fifo_generator #(parameter int WIDTH = 8);
       if (!trn.randomize()) $fatal(1, "Randomization failed");
       trn.display("GEN");
       mbx.put(trn);
+      num_generated++;
     end
   endtask
 endclass

@@ -45,6 +45,7 @@ class fifo_monitor #(parameter int WIDTH = 8);
       trn.rd_data = vif.rd_data;
       trn.full    = vif.full;
       trn.empty   = vif.empty;
+      trn.rst_n   = vif.rst_n;
       cg_fifo.sample(trn.empty, trn.full, trn.wr_en, trn.rd_en);
       trn.display("MON");
       mbx.put(trn);             // sends to scoreboard

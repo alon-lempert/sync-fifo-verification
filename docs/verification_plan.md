@@ -24,6 +24,7 @@ Parameters: `WIDTH` (data width), `DEPTH` (number of entries).
 - Simultaneous read & write when empty: only the write is performed (no bypass).
 - Simultaneous read & write when full: only the read is performed.
 - Reset clears pointers and `rd_data`; memory contents are not reset.
+- While `rst_n=0`, `wr_en` and `rd_en` are ignored.
 
 ## 3. Verification Strategy
 Class-based SystemVerilog environment (no UVM): transaction, generator, driver, monitor, scoreboard with a queue-based reference model, SVA, and functional coverage. Directed tests for corner cases, constrained-random tests for stress.

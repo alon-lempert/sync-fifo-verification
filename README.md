@@ -4,7 +4,7 @@ Parameterized synchronous FIFO in SystemVerilog, verified with a class-based tes
 
 ## Repository structure
 - `rtl/` - FIFO design
-- `tb/` - testbench: generator, driver, monitor, scoreboard and functional coverage
+-`tb/` - testbench: generator, driver, monitor, scoreboard and functional coverage, plus a simple directed sanity test (`tb_sanity.sv`)
 - `docs/` - verification plan
 
 ## Error injection

@@ -2,9 +2,11 @@
 // File        : fifo_env.sv
 // Description : Environment class. Builds the generator,
 //               driver, monitor and scoreboard and connects
-//               them through mailboxes. start() applies reset
-//               and launches driver, monitor and scoreboard;
-//               the test drives the generator in phases;
+//               them through mailboxes. start() launches the
+//               monitor and scoreboard, applies reset, then
+//               launches the driver; the test generates
+//               traffic with wr_rd_operation() and applies
+//               reset with the reset_*() tasks;
 //               finish() waits for all transactions and
 //               prints the scoreboard result and coverage.
 //------------------------------------------------------------
@@ -34,15 +36,19 @@ class fifo_env #(parameter int WIDTH = 8, parameter int DEPTH = 16);
     scb = new(mon2scb);
   endfunction 
   
+  // Launch monitor and scoreboard, apply reset, then launch the driver
   task start();  
+    fork
+      mon.run();
+      scb.run();
+    join_none
     drv.reset();
     fork
       drv.run();
-      mon.run();
-      scb.run();
     join_none    
   endtask
   
+  // Wait until all transactions are driven and sampled, then print results
   task finish();
     wait (drv.num_driven == gen.num_generated);
     repeat (2) @(negedge vif.clk);
@@ -50,4 +56,25 @@ class fifo_env #(parameter int WIDTH = 8, parameter int DEPTH = 16);
     $display("Coverage = %0.2f%%", mon.cg_fifo.get_coverage());
   endtask    
   
+  // Wait until all transactions are driven and sampled, then apply reset
+  task reset_after_driver_done();
+    wait (drv.num_driven == gen.num_generated);
+    repeat (2) @(negedge vif.clk);
+    drv.reset();
+  endtask
+  
+  // Apply reset while transactions are still being driven
+  task reset_during_traffic();
+    repeat (4) @(negedge vif.clk);
+    drv.reset();    
+  endtask
+  
+  // Generate num_trans transactions with the given write/read weights (0-10)
+  task wr_rd_operation (int num_trans, int wr_weight, int rd_weight);
+    gen.num_trans = num_trans;
+    gen.wr_weight = wr_weight;
+    gen.rd_weight = rd_weight;
+    gen.run();    
+  endtask
+    
 endclass

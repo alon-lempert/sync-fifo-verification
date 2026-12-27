@@ -3,10 +3,11 @@
 // Description : Top-level testbench for the class-based
 //               verification environment. Instantiates the
 //               DUT and interface, generates the clock, runs
-//               a fill/drain scenario test (write-biased then
-//               read-biased phase), and includes a watchdog
-//               timeout.
+//               reset scenarios (partial, empty, full, during
+//               traffic) and a fill/drain scenario, and
+//               includes a watchdog timeout.
 //------------------------------------------------------------
+
 `timescale 1ns/1ps
 `include "fifo_if.sv"
 `include "fifo_transaction.sv" 
@@ -46,25 +47,42 @@ module tb;
     $dumpvars;
   end
 
-  // Test: fill/drain scenario (write-biased phase, then read-biased phase)
+  // Test: reset scenartio and 
+  //       fill/drain scenario (write-biased phase, then read-biased phase)
   initial begin
     fifo_env #(WIDTH, DEPTH) env;
     env = new(fif, 40);
     env.start();
-    // phase 1: fill
-    env.gen.wr_weight = 7;
-    env.gen.rd_weight = 3; 
-    env.gen.run();
-    // phase 2: drain
-    env.gen.wr_weight = 3; 
-    env.gen.rd_weight = 7; 
-    env.gen.run();
+    // reset when partially full:
+    //   3 writes
+    env.wr_rd_operation(3, 10, 0);   
+    //   1 read
+    env.wr_rd_operation(1, 0, 10);
+    env.reset_after_driver_done(); // reset
     
+    // reset when empty:
+    env.wr_rd_operation(DEPTH, 10, 0);
+    env.wr_rd_operation(DEPTH, 0, 10);
+    env.reset_after_driver_done(); // reset
+    // reset when full:
+    env.wr_rd_operation(DEPTH, 10, 0);
+    env.reset_after_driver_done(); // reset
+    
+    // reset during write/read traffic
+    env.wr_rd_operation(10, 10, 10);
+    env.reset_during_traffic();
+    
+    // fill/drain scenarios (write-biased phase, then read-biased phase)
+    //  phase 1: fill
+    env.wr_rd_operation(40, 7, 3);
+    //  phase 2: drain
+    env.wr_rd_operation(40, 3, 7);
+
     env.finish();
     $finish;
   end
   
-  // Watchdog: stops the simulation if the test hangs
+  // Watchdog: kill the simulation if the test hangs
   initial begin
     #100us;
     $fatal(1, "[TB] Timeout: test did not finish within 100us");

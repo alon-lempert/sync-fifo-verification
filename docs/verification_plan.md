@@ -33,7 +33,7 @@ Class-based SystemVerilog environment (no UVM): transaction, generator, driver, 
 
 | ID | Feature | Scenario | Check | Coverage |
 |---|---|---|---|---|
-| F1 | Reset | (a) Power-on reset. (b) Write several entries, assert `rst_n`, then write/read new data and verify old data is never returned. (c) Assert `rst_n` during write/read traffic and verify that requests are ignored. | Scoreboard + SVA (`empty=1`, `full=0`, `rd_data=0`); model flushed on reset | Reset asserted when FIFO empty / partial / full / during traffic |
+| F1 | Reset | (a) Power-on reset. (b) Write several entries, assert `rst_n`, then write/read new data and verify old data is never returned. (c) Assert `rst_n` during write/read traffic and verify that requests are ignored. | Scoreboard + SVA (`empty=1`, `full=0`, `rd_data=0`, during reset and one clock after); model flushed on reset | Reset asserted when FIFO empty / partial / full / during traffic (sampled one clock before reset, because reset clears the flags immediately) |
 | F2 | Data ordering & integrity | (a) Write `DEPTH`, read `DEPTH`. (b) Interleaved: write some, read some, write again, drain. | Scoreboard | ≥ `DEPTH` consecutive reads; interleaved wr/rd sequence |
 | F3 | `empty` flag | Assert after reset and after draining. Deassert after first write. | SVA + model-predicted flags | `empty` transitions 0→1 and 1→0 |
 | F4 | `full` flag | Assert after `DEPTH` writes. Deassert after one read from full; reset while full. | SVA + model-predicted flags | `full` transitions 0→1 and 1→0 |

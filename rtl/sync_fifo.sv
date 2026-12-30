@@ -1,3 +1,15 @@
+//------------------------------------------------------------
+// File        : sync_fifo.sv
+// Description : Parameterized synchronous FIFO (single clock).
+//               Full/empty are detected with an extra wrap bit
+//               in the pointers. rd_data is registered: valid
+//               one cycle after the read request. Writes when
+//               full and reads when empty are ignored.
+//               Asynchronous active-low reset clears the
+//               pointers and rd_data, but not the memory.
+//               DEPTH must be a power of 2.
+//------------------------------------------------------------
+
 `timescale 1ns/1ps
 
 module sync_fifo #(parameter int WIDTH = 8, parameter int DEPTH = 16) (
